@@ -1,0 +1,13 @@
+name: my_agent
+description: >
+  A file-driven ADK demo agent with modular Markdown skills,
+  self-improving memory, and persistent task state.
+model: gemini-3.5-flash-lite
+
+environment:
+  working_dir: .
+  memory_dir: memory
+  learnings_file: memory/learnings.md
+  state_file: memory/task-state.md
+  skills_dir: skills
+  max_output_chars: 20000
