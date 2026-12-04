@@ -1,0 +1,178 @@
+WAREHOUSE API DOCUMENTATION
+Version: 1.0
+
+1. OVERVIEW
+
+The Warehouse API provides functionality for managing warehouses,
+customers, inventory, and shipments.
+
+The API uses REST principles and JSON request and response bodies.
+
+All API requests must include an Authorization header containing
+a valid Bearer token.
+
+Base URL:
+https://api.example.com/v1
+
+2. AUTHENTICATION
+
+All endpoints require authentication.
+
+HTTP Header:
+Authorization: Bearer <access_token>
+
+If the token is missing or invalid, the API returns HTTP 401.
+
+3. CREATE SHIPMENT
+
+Endpoint:
+POST /shipments
+
+The shipment creation endpoint accepts the following information:
+
+- customer_id: Unique identifier of the customer.
+- warehouse_id: Unique identifier of the warehouse.
+- destination_address: Delivery destination.
+- items: Array of products included in the shipment.
+
+Example request:
+
+{
+  "customer_id": "CUST-1001",
+  "warehouse_id": "WH-001",
+  "destination_address": {
+    "street": "100 Main Street",
+    "city": "Reno",
+    "state": "NV",
+    "postal_code": "89501",
+    "country": "US"
+  },
+  "items": [
+    {
+      "product_id": "PROD-001",
+      "quantity": 10
+    }
+  ]
+}
+
+The API validates the customer before creating the shipment.
+
+The warehouse must exist and be active.
+
+All products must exist in the inventory system.
+
+The requested quantity must be greater than zero.
+
+If validation succeeds, the API creates the shipment and
+returns HTTP 201.
+
+Example response:
+
+{
+  "shipment_id": "SHIP-2026-0001",
+  "status": "created",
+  "customer_id": "CUST-1001",
+  "warehouse_id": "WH-001"
+}
+
+4. GET SHIPMENT
+
+Endpoint:
+GET /shipments/{shipment_id}
+
+Returns shipment information, including:
+
+- Shipment ID
+- Customer ID
+- Warehouse ID
+- Destination address
+- Shipment status
+- Creation timestamp
+- Shipment items
+
+Returns HTTP 404 if the shipment does not exist.
+
+5. UPDATE SHIPMENT STATUS
+
+Endpoint:
+PATCH /shipments/{shipment_id}/status
+
+Supported statuses:
+
+- created
+- processing
+- ready_for_pickup
+- in_transit
+- delivered
+- cancelled
+
+A shipment cannot transition from delivered to processing.
+
+A cancelled shipment cannot be reactivated.
+
+6. INVENTORY MANAGEMENT
+
+Endpoint:
+GET /warehouses/{warehouse_id}/inventory
+
+Returns the current inventory for a warehouse.
+
+Each inventory record contains:
+
+- product_id
+- product_name
+- available_quantity
+- reserved_quantity
+- last_updated
+
+Only available inventory can be allocated to new shipments.
+
+When a shipment is created, the requested inventory quantity
+is reserved.
+
+When a shipment is cancelled, reserved inventory is released.
+
+7. ERROR HANDLING
+
+The API uses standard HTTP status codes.
+
+400 - Invalid request parameters.
+401 - Missing or invalid authentication.
+403 - User does not have permission.
+404 - Requested resource does not exist.
+409 - Resource conflict or insufficient inventory.
+500 - Internal server error.
+
+Example error response:
+
+{
+  "error": "INSUFFICIENT_INVENTORY",
+  "message": "The requested quantity exceeds available inventory."
+}
+
+8. PAGINATION
+
+List endpoints support pagination.
+
+Parameters:
+
+- limit: Maximum number of records returned.
+- cursor: Identifier used to retrieve the next page.
+
+Default limit is 35 records.
+
+The API returns a next_cursor field when additional records
+are available.
+
+9. RATE LIMITING
+
+The API permits up to 100 requests per minute per authenticated user.
+
+When the limit is exceeded, the API returns HTTP 429.
+
+10. SUPPORT
+
+For technical support, contact:
+
+api-support@example.com
+
