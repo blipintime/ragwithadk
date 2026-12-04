@@ -76,14 +76,15 @@ def ingest_document(
 
     return len(points)
 
-doc_path = Path(__file__).resolve().parent / "warehouse-api.txt"
-with doc_path.open() as f:
-    document = f.read()
+if __name__ == "__main__":
+    doc_path = Path(__file__).resolve().parent / "warehouse-api.txt"
+    with doc_path.open() as f:
+        document = f.read()
 
-count = ingest_document(
-    filename="warehouse-api.txt",
-    text=document,
-    tenant_id="company-123"
-)
+    count = ingest_document(
+        filename="warehouse-api.txt",
+        text=document,
+        tenant_id="company-123"
+    )
 
-print(f"Stored {count} chunks")
+    print(f"Stored {count} chunks")

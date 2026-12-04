@@ -1,3 +1,4 @@
 google-adk
 qdrant-client
 sentence-transformers
+openai
